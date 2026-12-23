@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مريومه &amp; ياسو ❤️ | حكايتنا</title>
+  <style>
+    :root {
+      --bg: #08070c;
+      --card: #14121d;
+      --card2: #1d1929;
+      --text: #f7f4fa;
+      --muted: #b8b0c4;
+      --gold: #f2c66d;
+      --rose: #ff5c8d;
+      --line: rgba(242, 198, 109, 0.24);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #24152c 0%, var(--bg) 62%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+      overflow-x: hidden;
+    }
+    canvas { position: fixed; inset: 0; pointer-events: none; }
+    #stars { z-index: 0; }
+    #confetti { z-index: 1; }
+
+    /* Lock */
+    #lock {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px;
+      background: rgba(8, 7, 12, 0.96);
+    }
+    #lock.hidden { display: none; }
+    .lock-box {
+      width: 100%; max-width: 440px;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 24px; padding: 28px 20px; text-align: center;
+    }
+    .lock-box h1 { color: var(--gold); font-size: 1.6rem; margin-bottom: 8px; }
+    .lock-box p { color: var(--muted); font-size: 0.94rem; margin-bottom: 18px; }
+    .row { display: flex; gap: 8px; }
+    input, button { font-family: inherit; }
+    input[type="text"], input[type="date"] {
+      width: 100%; padding: 12px 14px; border-radius: 14px;
+      border: 1px solid var(--line); background: var(--card2); color: var(--text);
+      outline: none; font-size: 0.98rem;
+    }
+    input[type="date"]:disabled {
+      opacity: 0.85;
+      cursor: not-allowed;
+    }
+    .btn {
+      border: 0; border-radius: 14px; padding: 12px 18px; font-weight: 700;
+      cursor: pointer; background: linear-gradient(135deg, var(--rose), var(--gold));
+      color: #150e16; white-space: nowrap;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; background: var(--card2); color: var(--text); border: 1px solid var(--line); }
+    #lock-err { min-height: 22px; color: #ff9bb8; font-size: 0.88rem; margin-top: 10px; }
+
+    /* App */
+    .wrap { position: relative; z-index: 2; max-width: 780px; margin: 0 auto; padding: 20px 14px; }
+    .top { text-align: center; margin-bottom: 18px; }
+    .top h1 { color: var(--gold); font-size: 1.7rem; }
+    .top p { color: var(--muted); font-size: 0.9rem; }
+
+    .card {
+      background: rgba(20, 18, 29, 0.92); border: 1px solid var(--line);
+      border-radius: 22px; padding: 20px; margin-bottom: 16px;
+    }
+    .card h2 { color: var(--gold); font-size: 1.2rem; margin-bottom: 12px; }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .photos { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; margin: 12px 0 18px; }
+    .person { width: 140px; text-align: center; }
+    .ring {
+      width: 122px; height: 122px; margin: 0 auto 8px; border-radius: 50%; padding: 4px;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+    }
+    .ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; background: var(--card2); display: block; }
+    .p-btns { display: none; }
+    .heart { font-size: 1.8rem; color: var(--rose); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin: 10px 0; }
+    .box { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 6px; text-align: center; }
+    .box b { display: block; font-size: 1.35rem; color: var(--gold); }
+    .box span { font-size: 0.8rem; color: var(--muted); }
+
+    .fav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .fav-pill {
+      background: var(--card2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .list { list-style: none; display: grid; gap: 8px; margin-top: 10px; }
+    .item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px;
+      line-height: 1.6;
+    }
+
+    .profiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .prof { background: var(--card2); border: 1px solid var(--line); border-radius: 18px; padding: 16px; text-align: center; }
+    .prof img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); margin-bottom: 8px; }
+    .prof ul { list-style: none; text-align: right; color: var(--muted); font-size: 0.9rem; display: grid; gap: 5px; margin-top: 8px; }
+
+    nav {
+      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 40;
+      width: calc(100% - 20px); max-width: 540px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: rgba(20, 18, 29, 0.96); border: 1px solid var(--line);
+      border-radius: 20px; padding: 7px;
+    }
+    .nav-btn {
+      background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 0.78rem;
+      padding: 7px 4px; border-radius: 13px; cursor: pointer;
+    }
+    .nav-btn.active { background: rgba(255, 92, 141, 0.22); color: var(--gold); }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+  <canvas id="confetti"></canvas>
+
+  <section id="lock">
+    <div class="lock-box">
+      <h1>مريومه &amp; ياسو ❤️</h1>
+      <p>اكتبي الباسورد لفتح عالمنا</p>
+      <form id="lock-form" class="row">
+        <input id="pass" type="text" placeholder="الباسورد" autocomplete="off" required />
+        <button class="btn" type="submit">دخول</button>
+      </form>
+      <div id="lock-err"></div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div class="top">
+      <h1>مريومه &amp; ياسو ❤️ | حكايتنا</h1>
+      <p>عالمنا الصغير</p>
+    </div>
+
+    <section id="p-start" class="page active">
+      <div class="card">
+        <h2>بدايتنا</h2>
+        <div class="photos">
+          <div class="person">
+            <div class="ring"><img id="img-maryouma" src="maryouma.jpg" alt="مريومه" /></div>
+            <strong>مريومه 👑</strong>
+          </div>
+          <div class="heart">❤️</div>
+          <div class="person">
+            <div class="ring"><img id="img-yasso" src="yasso.jpg" alt="ياسو" /></div>
+            <strong>ياسو 🖤</strong>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="box"><b id="s-y">0</b><span>سنة</span></div>
+          <div class="box"><b id="s-m">0</b><span>شهر</span></div>
+          <div class="box"><b id="s-d">0</b><span>يوم</span></div>
+          <div class="box"><b id="s-h">0</b><span>ساعة</span></div>
+          <div class="box"><b id="s-i">0</b><span>دقيقة</span></div>
+          <div class="box"><b id="s-s">0</b><span>ثانية</span></div>
+        </div>
+
+        <div class="row" style="align-items:center; margin-top:12px; flex-wrap:wrap;">
+          <label for="start-date" style="color:var(--muted); font-size:0.9rem;">تاريخ البداية:</label>
+          <input id="start-date" type="date" style="max-width:220px;" disabled />
+        </div>
+      </div>
+    </section>
+
+    <section id="p-bday" class="page">
+      <div class="card">
+        <h2>عيد ميلاد مريومه — 19 مايو 🎂</h2>
+        <div class="grid">
+          <div class="box"><b id="b-d">0</b><span>يوم</span></div>
+          <div class="box"><b id="b-h">0</b><span>ساعة</span></div>
+          <div class="box"><b id="b-i">0</b><span>دقيقة</span></div>
+          <div class="box"><b id="b-s">0</b><span>ثانية</span></div>
+        </div>
+        <button class="btn" type="button" id="burst-btn" style="margin-top:10px;">🎉 فجّر المفاجأة</button>
+      </div>
+      <div class="card">
+        <h2>حاجات مريومه بتحبها وحلمها</h2>
+        <div class="fav-grid">
+          <div class="fav-pill">🖤 الأسود</div>
+          <div class="fav-pill">💞 الاهتمام والحب</div>
+          <div class="fav-pill">🍽️ الممبار</div>
+          <div class="fav-pill">🍉 البطيخ</div>
+          <div class="fav-pill">🍇 ورق العنب</div>
+          <div class="fav-pill">🍬 التوست / التويست</div>
+          <div class="fav-pill">⚡ الريدبول</div>
+          <div class="fav-pill">🥤 البيبسي</div>
+          <div class="fav-pill">🥞 الكريب</div>
+          <div class="fav-pill">✈️ مشرفة طيران / طيارة</div>
+        </div>
+        <p style="line-height:1.9; color:var(--muted); margin-top:14px;">
+          كل سنة وإنتِ منورة حياتي يا مريومه. هفضل دايماً فاكرك بالاهتمام، وداعمك لحد ما تبقي مشرفة طيران / طيارة.
+        </p>
+      </div>
+    </section>
+
+    <section id="p-promises" class="page">
+      <div class="card">
+        <h2>وعودي ليكي 💍</h2>
+        <ul id="p-list" class="list"></ul>
+      </div>
+    </section>
+
+    <section id="p-details" class="page">
+      <div class="card">
+        <h2>تفاصيلنا</h2>
+        <div class="profiles">
+          <div class="prof">
+            <img id="d-maryouma" src="maryouma.jpg" alt="مريومه" />
+            <h3 style="color:var(--gold);">مريومه 👑</h3>
+            <ul>
+              <li>📅 الميلاد: 19 مايو 2013</li>
+              <li>🖤 اللون المفضل: الأسود</li>
+              <li>✈️ الحلم: مشرفة طيران / طيارة</li>
+              <li>❤️ تحب: الاهتمام والحب، الممبار، البطيخ، ورق العنب، التوست، الريدبول، البيبسي، الكريب</li>
+            </ul>
+          </div>
+          <div class="prof">
+            <img id="d-yasso" src="yasso.jpg" alt="ياسو" />
+            <h3 style="color:var(--gold);">ياسو 🖤</h3>
+            <ul>
+              <li>📅 الميلاد: 11 أبريل 2011</li>
+              <li>🤍 الألوان: الأسود والأبيض</li>
+              <li>🎖️ الحلم: ظابط حربي</li>
+              <li>💬 طباعه: التفاصيل الصغيرة، الصراحة، الهزار، والجد وقت الجد</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-btn active" data-page="p-start">💞 بدايتنا</button>
+    <button class="nav-btn" data-page="p-bday">🎂 عيد ميلادها</button>
+    <button class="nav-btn" data-page="p-promises">💌 وعودي ليكي</button>
+    <button class="nav-btn" data-page="p-details">✨ تفاصيلنا</button>
+  </nav>
+
+  <script>
+    const K = { photos: 'my_photos_v2', date: 'my_start_v6', promises: 'my_promises_v4' };
+    const LOCKED_START_DATE = '2026-12-23';
+    const PHOTO_FILES = { maryouma: 'maryouma.jpg', yasso: 'yasso.jpg' };
+    ['my_start_v1', 'my_start_v2', 'my_start_v3', 'my_start_v4', 'my_start_v5'].forEach((k) => localStorage.removeItem(k));
+    ['my_promises_v1', 'my_promises_v2', 'my_promises_v3'].forEach((k) => localStorage.removeItem(k));
+
+    const fallback = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#1d1929"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="68">❤️</text></svg>'
+    );
+
+    const ALLOWED_WORDS = [
+      'الاسود', 'الأسود', 'اسود', 'أسود',
+      'الاهتمام والحب', 'الاهتمام', 'الحب', 'اهتمام', 'حب',
+      'الممبار', 'ممبار',
+      'البطيخ', 'بطيخ',
+      'ورق العنب', 'ورق عنب', 'ورق', 'العنب', 'عنب', 'العن',
+      'التوست', 'توست', 'التويست', 'تويست',
+      'الريدبول', 'ريدبول', 'ريد بول', 'الريد بول',
+      'البيبسي', 'بيبسي',
+      'الكريب', 'كريب',
+      'مشرفة طيران', 'مشرفة طيارة', 'طيارة', 'طياره', 'طيران', 'مشرفة طيران / طيارة'
+    ];
+
+    function normalizeText(v) {
+      return (v || '')
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670ـ]/g, '')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    const NORMALIZED_SET = new Set(ALLOWED_WORDS.map(normalizeText));
+
+    function isValidPass(v) {
+      const digits = (v || '').replace(/\D/g, '');
+
+      // الباسورد المتغير يومياً
+      const startDate = new Date(2026, 11, 23);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const daysPassed = Math.floor(
+        (today - startDate) / 86400000
+      ) + 1;
+
+      if (daysPassed >= 1 && digits === String(daysPassed)) {
+        return true;
+      }
+
+      // الباسوردات القديمة
+      if (
+        digits === '19052013' ||
+        digits === '1952013' ||
+        digits === '20130519'
+      ) {
+        return true;
+      }
+
+      return NORMALIZED_SET.has(normalizeText(v));
+    }
+
+    document.getElementById('lock-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('pass').value;
+      if (isValidPass(val)) {
+        document.getElementById('lock-err').textContent = '';
+        document.getElementById('lock').classList.add('hidden');
+        burstConfetti();
+      } else {
+        document.getElementById('lock-err').textContent = 'الباسورد غلط يا قمر، جربي تاني ❤️';
+      }
+    });
+
+    // Nav
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+        document.getElementById(btn.dataset.page).classList.add('active');
+        btn.classList.add('active');
+      });
+    });
+
+    // Photos (ثابتة بدون تعديل أو حذف)
+    function readPhotos() {
+      try { return JSON.parse(localStorage.getItem(K.photos) || '{}'); } catch { return {}; }
+    }
+    function setImgWithFallback(el, src) {
+      el.onerror = () => { el.onerror = null; el.src = fallback; };
+      el.src = src;
+    }
+    function renderPhotos() {
+      const saved = readPhotos();
+      ['maryouma', 'yasso'].forEach((key) => {
+        const src = saved[key] || PHOTO_FILES[key];
+        setImgWithFallback(document.getElementById(`img-${key}`), src);
+        setImgWithFallback(document.getElementById(`d-${key}`), src);
+      });
+    }
+
+    // Dates & timers (مقفول على 23 ديسمبر 2026 الساعة 00:00)
+    const dateEl = document.getElementById('start-date');
+    const startStr = LOCKED_START_DATE;
+    localStorage.setItem(K.date, startStr);
+    dateEl.value = startStr;
+    dateEl.disabled = true;
+
+    function diffCal(s, now) {
+      const [y, m, d] = s.split('-').map(Number);
+      const start = new Date(y, m - 1, d, 0, 0, 0);
+      if (now < start) return { y: 0, m: 0, d: 0, h: 0, i: 0, s: 0 };
+      let yy = now.getFullYear() - start.getFullYear();
+      let mm = now.getMonth() - start.getMonth();
+      let dd = now.getDate() - start.getDate();
+      let hh = now.getHours() - start.getHours();
+      let ii = now.getMinutes() - start.getMinutes();
+      let ss = now.getSeconds() - start.getSeconds();
+      if (ss < 0) { ss += 60; ii--; }
+      if (ii < 0) { ii += 60; hh--; }
+      if (hh < 0) { hh += 24; dd--; }
+      if (dd < 0) { dd += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); mm--; }
+      if (mm < 0) { mm += 12; yy--; }
+      return { y: yy, m: mm, d: dd, h: hh, i: ii, s: ss };
+    }
+
+    function tickTimers() {
+      const now = new Date();
+      const c = diffCal(startStr, now);
+      document.getElementById('s-y').textContent = c.y;
+      document.getElementById('s-m').textContent = c.m;
+      document.getElementById('s-d').textContent = c.d;
+      document.getElementById('s-h').textContent = c.h;
+      document.getElementById('s-i').textContent = c.i;
+      document.getElementById('s-s').textContent = c.s;
+
+      let target = new Date(now.getFullYear(), 4, 19);
+      if (now >= target) target = new Date(now.getFullYear() + 1, 4, 19);
+      const diff = Math.max(0, target - now);
+      document.getElementById('b-d').textContent = Math.floor(diff / 86400000);
+      document.getElementById('b-h').textContent = Math.floor((diff % 86400000) / 3600000);
+      document.getElementById('b-i').textContent = Math.floor((diff % 3600000) / 60000);
+      document.getElementById('b-s').textContent = Math.floor((diff % 60000) / 1000);
+    }
+
+    // Promises (ثابتة بدون حذف)
+    const defPromises = [
+      'أفضل دايماً مهتم بيكي ومسمعكيش كلمة تجاهلك.',
+      'أدعمك لحد ما تبقي مشرفة طيران / طيارة.',
+      'أفتكر تفاصيلك الصغيرة وأفاجئك باللي بتحبيه.',
+      'أوعدك أفضل أختارك كل يوم وكأنك أول مرة تدخلي قلبي.',
+      'أوعدك عمري ما أسيبك تنامي زعلانة مني.',
+      'أوعدك أفضل سند وضهر ليكي مهما الدنيا صعبت.',
+      'أوعدك أفضل أسمعك وأفهمك حتى من غير ما تتكلمي.',
+      'أوعدك أفضل أحب تفاصيلك الصغيرة قبل الكبيرة.',
+      'أوعدك عمري ما أخليكي تحسي إنك لوحدك طول ما أنا موجود.',
+      'أوعدك أفضل أحارب عشان ضحكتك تفضل منورة وشك.',
+      'أوعدك أفضل متمسك بيكي مهما حصل بينا.'
+    ];
+    function getPromises() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(K.promises) || 'null');
+        return Array.isArray(parsed) && parsed.length ? parsed : defPromises;
+      } catch {
+        return defPromises;
+      }
+    }
+    function renderPromises() {
+      const ul = document.getElementById('p-list');
+      ul.innerHTML = '';
+      getPromises().forEach((txt) => {
+        const li = document.createElement('li');
+        li.className = 'item';
+        const span = document.createElement('span');
+        span.textContent = `❤️ ${txt}`;
+        li.append(span);
+        ul.appendChild(li);
+      });
+    }
+
+    // Stars
+    const sc = document.getElementById('stars'), sctx = sc.getContext('2d');
+    let stars = [];
+    function initStars() {
+      sc.width = innerWidth; sc.height = innerHeight;
+      stars = Array.from({ length: 90 }, () => ({
+        x: Math.random() * sc.width, y: Math.random() * sc.height,
+        r: Math.random() * 1.6 + 0.5, a: Math.random(), s: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? -1 : 1)
+      }));
+    }
+    (function drawStars() {
+      sctx.clearRect(0, 0, sc.width, sc.height);
+      for (const st of stars) {
+        st.a += st.s; if (st.a <= 0.1 || st.a >= 1) st.s *= -1;
+        sctx.fillStyle = `rgba(242,198,109,${st.a.toFixed(2)})`;
+        sctx.beginPath(); sctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); sctx.fill();
+      }
+      requestAnimationFrame(drawStars);
+    })();
+    addEventListener('resize', () => { clearTimeout(window._rt); window._rt = setTimeout(initStars, 150); });
+
+    // Confetti
+    const cc = document.getElementById('confetti'), cctx = cc.getContext('2d');
+    let pieces = [], raf = null;
+    function burstConfetti() {
+      cc.width = innerWidth; cc.height = innerHeight;
+      const cols = ['#ff5c8d', '#f2c66d', '#ffffff', '#ff9bb8'];
+      pieces = pieces.concat(Array.from({ length: 80 }, () => ({
+        x: Math.random() * cc.width, y: -20 - Math.random() * 60,
+        w: 8, h: 5, vy: Math.random() * 3 + 2, vx: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.15,
+        col: cols[Math.floor(Math.random() * cols.length)]
+      }))).slice(-140);
+      if (!raf) loopConfetti();
+    }
+    function loopConfetti() {
+      cctx.clearRect(0, 0, cc.width, cc.height);
+      pieces = pieces.filter((p) => p.y < cc.height + 25);
+      for (const p of pieces) {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        cctx.save(); cctx.translate(p.x, p.y); cctx.rotate(p.rot);
+        cctx.fillStyle = p.col; cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cctx.restore();
+      }
+      raf = pieces.length ? requestAnimationFrame(loopConfetti) : null;
+    }
+    document.getElementById('burst-btn').addEventListener('click', burstConfetti);
+
+    initStars(); renderPhotos(); renderPromises(); tickTimers();
+    setInterval(tickTimers, 1000);
+  </script>
+</body>
+</html>
